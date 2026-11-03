@@ -384,6 +384,7 @@ i.addEventListener("input",function(){m.textContent="";if(i.value.length===4)pro
             <div class="f"><label for="huur">Huur en servicekosten</label><div class="in"><span>€</span><input id="huur" type="number" inputmode="decimal" min="0"></div></div>
             <div class="f"><label for="energie">Energie</label><div class="in"><span>€</span><input id="energie" type="number" inputmode="decimal" min="0"></div></div>
             <div class="f"><label for="loon">Personeel (bruto loonsom)</label><div class="in"><span>€</span><input id="loon" type="number" inputmode="decimal" min="0"></div><small>Zonder werkgeverslasten</small></div>
+            <div class="f"><label for="zzp">ZZP en inhuur</label><div class="in"><span>€</span><input id="zzp" type="number" inputmode="decimal" min="0"></div><small>Trainers, PT, lesgevers op factuur. Geen werkgeverslasten</small></div>
             <div class="f"><label for="factor">Loonkostenfactor</label><div class="in"><span>×</span><input id="factor" type="number" inputmode="decimal" min="0" step="0.05"></div><small>NL 1,3. BE 1,4</small></div>
             <div class="f"><label for="software">Software en betaalverkeer</label><div class="in"><span>€</span><input id="software" type="number" inputmode="decimal" min="0"></div></div>
             <div class="f"><label for="marketing">Marketing</label><div class="in"><span>€</span><input id="marketing" type="number" inputmode="decimal" min="0"></div></div>
@@ -393,6 +394,7 @@ i.addEventListener("input",function(){m.textContent="";if(i.value.length===4)pro
           </div>
           <div class="som">
             <div>Personeel incl. lasten<b id="o-pers">€ 0</b></div>
+            <div>ZZP en inhuur<b id="o-zzp">€ 0</b></div>
             <div>Lease + lening<b id="o-pmt2">€ 0</b></div>
             <div>Vaste lasten per maand<b id="o-vast">€ 0</b></div>
           </div>
@@ -494,7 +496,7 @@ i.addEventListener("input",function(){m.textContent="";if(i.value.length===4)pro
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-const VELDEN=["klant","plaats","adres","land","m2","door","datum","bouwtotaal","onvoorzien","lease","leaserente","leaselooptijd","lening","leningrente","leninglooptijd","prijs","btw","extra","cap","opening","aanwas","opzeg","huur","energie","loon","factor","software","marketing","schoonmaak","overig","varlid"];
+const VELDEN=["klant","plaats","adres","land","m2","door","datum","bouwtotaal","onvoorzien","lease","leaserente","leaselooptijd","lening","leningrente","leninglooptijd","prijs","btw","extra","cap","opening","aanwas","opzeg","huur","energie","loon","zzp","factor","software","marketing","schoonmaak","overig","varlid"];
 const KEY="fa-haalbaarheid-v1";
 // Scenario-vermenigvuldigers uit het FA-rekenblad (tabblad 1, C49:E53)
 const MULT={aanwas:[0.70,1,1.30],opzeg:[1.30,1,0.80],prijs:[0.95,1,1.05],vast:[1.05,1,1],bouw:[1.10,1,1]};
@@ -522,7 +524,7 @@ function invoer(){
   const lr=nOr("leaserente",7), ll=nOr("leaselooptijd",5), nr=nOr("leningrente",6), nl=nOr("leninglooptijd",10);
   const pmtLease=ann(lease,lr,ll), pmtLening=ann(lening,nr,nl), pmt=pmtLease+pmtLening;
   const pers=n("loon")*nOr("factor",1.3);
-  const vast=n("huur")+n("energie")+pers+n("software")+n("marketing")+n("schoonmaak")+n("overig")+pmt;
+  const vast=n("huur")+n("energie")+pers+n("zzp")+n("software")+n("marketing")+n("schoonmaak")+n("overig")+pmt;
   const btw=nOr("btw",9)/100;
   const opbr=n("prijs")/(1+btw)+n("extra");
   return {bouwBasis,onv,bouw,fin,lease,lening,lr,ll,nr,nl,pmtLease,pmtLening,pmt,pers,vast,btw,opbr,eigen:bouw-fin,cap:n("cap"),opening:n("opening"),aanwas:n("aanwas"),opzeg:nOr("opzeg",2.5)/100,varlid:n("varlid")};
@@ -578,7 +580,7 @@ function live(){
   const I=invoer();
   $("o-bouw").textContent=eur(I.bouw);$("o-eigen").textContent=eur(I.eigen);$("o-pmt").textContent=eur(I.pmt);
   $("o-lease").textContent=eur(I.lease);$("o-lening").textContent=eur(I.lening);
-  $("o-pers").textContent=eur(I.pers);$("o-pmt2").textContent=eur(I.pmt);$("o-vast").textContent=eur(I.vast);
+  $("o-pers").textContent=eur(I.pers);$("o-zzp").textContent=eur(n("zzp"));$("o-pmt2").textContent=eur(I.pmt);$("o-vast").textContent=eur(I.vast);
   const t=I.bouw||1;$("sp-eigen").style.width=(I.bouw?I.eigen/t*100:0)+"%";$("sp-lease").style.width=(I.lease/t*100)+"%";$("sp-lening").style.width=(I.lening/t*100)+"%";
   $("fin-waarschuwing").textContent=(n("lease")+n("lening")>I.bouw&&I.bouw>0)?"Lease plus lening is meer dan de totale bouwkosten. Gerekend is met maximaal het totaal.":"";
   const m2=n("m2"); $("cap-hint").textContent=m2?`Vuistregel 1,5 tot 2 per m²: ${num(m2*1.5)} tot ${num(m2*2)}`:"Vuistregel 1,5 tot 2 leden per m²";
@@ -650,7 +652,7 @@ function render(){
   const kv=(a,b,sterk)=>`<tr${sterk?' class="sterk"':""}><td>${a}</td><td>${b}</td></tr>`;
   const pct=x=>I.bouw?` (${num(x/I.bouw*100)}%)`:"";
   $("r-inv").innerHTML=kv("Bouwkosten",eur(I.bouwBasis))+(I.onv?kv(`Onvoorzien (${num(I.onv*100)}%)`,eur(I.bouw-I.bouwBasis)):"")+kv("Totale bouwkosten",eur(I.bouw),true)+kv(`Via lease${pct(I.lease)}`,eur(I.lease))+kv(`Via lening${pct(I.lening)}`,eur(I.lening))+kv(`Eigen inleg${pct(I.eigen)}`,eur(I.eigen),true);
-  $("r-last").innerHTML=kv("Huur en service",eur(n("huur")))+kv("Energie",eur(n("energie")))+kv(`Personeel (×${num(nOr("factor",1.3),2)})`,eur(I.pers))+(I.lease?kv(`Lease (${num(I.lr,1)}%, ${num(I.ll)} jr)`,eur(I.pmtLease)):"")+(I.lening?kv(`Lening (${num(I.nr,1)}%, ${num(I.nl)} jr)`,eur(I.pmtLening)):"")+kv("Software en betaalverkeer",eur(n("software")))+kv("Marketing",eur(n("marketing")))+kv("Schoonmaak en onderhoud",eur(n("schoonmaak")))+kv("Verzekering en overig",eur(n("overig")))+kv("Vaste lasten per maand",eur(I.vast),true);
+  $("r-last").innerHTML=kv("Huur en service",eur(n("huur")))+kv("Energie",eur(n("energie")))+kv(`Personeel (×${num(nOr("factor",1.3),2)})`,eur(I.pers))+(n("zzp")?kv("ZZP en inhuur",eur(n("zzp"))):"")+(I.lease?kv(`Lease (${num(I.lr,1)}%, ${num(I.ll)} jr)`,eur(I.pmtLease)):"")+(I.lening?kv(`Lening (${num(I.nr,1)}%, ${num(I.nl)} jr)`,eur(I.pmtLening)):"")+kv("Software en betaalverkeer",eur(n("software")))+kv("Marketing",eur(n("marketing")))+kv("Schoonmaak en onderhoud",eur(n("schoonmaak")))+kv("Verzekering en overig",eur(n("overig")))+kv("Vaste lasten per maand",eur(I.vast),true);
   const aan=[
     `Gemiddelde prijs ${eur(n("prijs"))} per lid per maand incl. ${num(I.btw*100)}% btw, plus ${eur(n("extra"))} extra omzet: netto € ${num(I.opbr,2)} per lid ex btw.`,
     `${num(I.opening)} leden bij opening, ${num(I.aanwas)} nieuwe leden per maand, ${num(I.opzeg*100,1)}% opzeggingen per maand.`,
