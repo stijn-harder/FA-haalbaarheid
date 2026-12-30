@@ -150,7 +150,10 @@ L.push([S.rv==1?'Als eenmanszaak of vof (inkomstenbelasting)':'Als bv (vennootsc
 L.push([`Raming 2: bouwkosten € 437.000, met een hogere lening`,T=>{T.lening+=437000-T.inr;T.inr=437000}]);
 return L.map(([l,f])=>{const T=kopie(S);f(T);return[l,bereken(T,1)]})}
 function rapport(S){const R=[0,1,2].map(s=>bereken(S,s)),V=R[1],F=V.fin,J=V.jaar,q=quitte(S),I=totaalInv(S),eig=eigenInleg(S),b0=basis(S,0),ex=S.prijs/(1+S.btw/100),
-oordeel=!R[0].inr||R[0].inr>60?(V.inr&&V.inr<=60?'KRAP':'NIET HAALBAAR'):'HAALBAAR',zin={HAALBAAR:'Ook als alles tegelijk tegenvalt, is de uitbreiding binnen 5 jaar terugverdiend.',KRAP:'Alleen in het verwachte scenario binnen 5 jaar terug. Valt alles tegen, dan duurt het langer.','NIET HAALBAAR':'Ook in het verwachte scenario duurt terugverdienen langer dan 5 jaar.'}[oordeel],
+oordeel=!R[0].inr||R[0].inr>60?(V.inr&&V.inr<=60?'KRAP':'NIET HAALBAAR'):'HAALBAAR',zin=(()=>{const c=R[0].inr,v=V.inr,cs=c?`in ${jr(c)}`:'niet: de uitbreiding verdient zich dan niet terug';
+if(oordeel=='HAALBAAR')return`Verwacht is de investering in ${jr(v)} terug. Ook als alles tegelijk tegenvalt, lukt dat binnen 5 jaar (${jr(c)}).`;
+if(oordeel=='KRAP')return`Verwacht is de investering in ${jr(v)} terug. Maar als alles tegelijk tegenvalt, lukt dat ${cs}. Ons oordeel kijkt naar dat slechtste geval.`;
+return v?`Verwacht duurt terugverdienen ${jr(v)}, langer dan 5 jaar.`:'Ook in het verwachte scenario is de investering niet binnen 20 jaar terug.'})(),
 a=y=>S.j.aan&&S.j.aan[y]!=null?S.j.aan[y]:[S.aan1,S.aan2,S.aan3][Math.min(y,2)],capN=S.cap-S.nuleden,fp=x=>Math.round((1-x)*100),eigenJ=Object.values(S.j).some(o=>o&&Object.keys(o).length),
 ch1=grafiek(R.map(r=>[S.nuleden+Math.min(S.open,capN),...r.rows.slice(0,36).map(x=>x.L)]),36,6,num,[S.nuleden+q,`Uitbreiding kost niets meer vanaf ${num(S.nuleden+q)} leden`]),
 ch2=grafiek(R.map(r=>[r.start,...r.rows.slice(0,60).map(x=>x.stand)]),60,12,kE),wa=watAls(S),

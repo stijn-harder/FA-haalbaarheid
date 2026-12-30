@@ -153,7 +153,10 @@ L.push([`Personeel ${eur(1500)} per maand hoger`,T=>{T.pers+=1500;T.pmax+=1500;d
 L.push([`Verbouwing ${eur(S.inr+40000)} in plaats van ${eur(S.inr)}, hogere lening`,T=>{T.inr+=40000;T.lening+=40000}]);
 return L.map(([l,f])=>{const T=kopie(S);f(T);return[l,bereken(T,1)]})}
 function rapport(S){const R=[0,1,2].map(s=>bereken(S,s)),V=R[1],F=V.fin,J=V.jaar,q=quitte(S),I=totaalInv(S),eig=eigenInleg(S),gp=gemPrijs(S),ex=gp/(1+S.btw/100),ev=evenwicht(S),
-oordeel=!R[0].inr||R[0].inr>60?(V.inr&&V.inr<=60?'KRAP':'NIET HAALBAAR'):'HAALBAAR',zin={HAALBAAR:'Ook als alles tegelijk tegenvalt, is de investering binnen 5 jaar terugverdiend.',KRAP:'In het verwachte scenario binnen 5 jaar terug. Valt alles tegelijk tegen, dan komt de studio niet boven het break-evenpunt.','NIET HAALBAAR':'Ook in het verwachte scenario duurt terugverdienen langer dan 5 jaar.'}[oordeel],
+oordeel=!R[0].inr||R[0].inr>60?(V.inr&&V.inr<=60?'KRAP':'NIET HAALBAAR'):'HAALBAAR',zin=(()=>{const c=R[0].inr,v=V.inr,cs=c?`in ${jr(c)}`:'niet: de studio komt dan niet boven het break-evenpunt en maakt verlies';
+if(oordeel=='HAALBAAR')return`Verwacht is de investering in ${jr(v)} terug. Ook als alles tegelijk tegenvalt, lukt dat binnen 5 jaar (${jr(c)}).`;
+if(oordeel=='KRAP')return`Verwacht is de investering in ${jr(v)} terug. Maar als alles tegelijk tegenvalt, lukt dat ${cs}. Ons oordeel kijkt naar dat slechtste geval.`;
+return v?`Verwacht duurt terugverdienen ${jr(v)}, langer dan 5 jaar.`:'Ook in het verwachte scenario is de investering niet binnen 20 jaar terug.'})(),
 fp=x=>Math.round((1-x)*100),eigenJ=Object.values(S.j).some(o=>o&&Object.keys(o).length),
 ch1=grafiek(R.map(r=>[Math.min(S.open*[S.f_aan[0],1,S.f_aan[2]][R.indexOf(r)],S.cap),...r.rows.slice(0,36).map(x=>x.L)]),36,6,num,[q,`Break-even bij ${num(q)} leden`]),
 ch2=grafiek(R.map(r=>[r.start,...r.rows.slice(0,60).map(x=>x.stand)]),60,12,kE),wa=watAls(S),
